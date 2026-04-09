@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIVA Creative — Asset Library</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0d0d0f;
+      --surface-1:   #141418;
+      --surface-2:   #1a1a20;
+      --surface-3:   #222230;
+      --border:      #252530;
+      --accent:      #7b52c8;
+      --accent-glow: rgba(123,82,200,0.18);
+      --text-1:      #f0f0f4;
+      --text-2:      #b0b0c0;
+      --text-3:      #808090;
+      --text-4:      #555568;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Header ─────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .logo img { height: 32px; width: auto; display: block; }
+    .header-tag {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-4);
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 4px 12px;
+    }
+
+    /* ─── Layout ─────────────────────────────────────────── */
+    .body-wrap { display: flex; flex: 1; overflow: hidden; }
+
+    /* ─── Sidebar ────────────────────────────────────────── */
+    aside {
+      width: 224px; flex-shrink: 0;
+      background: #111114;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+      padding: 22px 0 40px;
+    }
+    .sb-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--text-4);
+      padding: 0 18px 10px;
+    }
+    .sb-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 18px; cursor: pointer;
+      font-size: 13.5px; color: var(--text-3);
+      border-left: 3px solid transparent;
+      transition: background 0.12s, color 0.12s;
+      user-select: none;
+    }
+    .sb-item:hover { background: var(--surface-2); color: var(--text-2); }
+    .sb-item.active { background: #1c1630; color: var(--accent); border-left-color: var(--accent); }
+    .sb-item svg { flex-shrink: 0; opacity: 0.65; }
+    .sb-item.active svg { opacity: 1; }
+    .sb-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-badge {
+      font-size: 11px; color: var(--text-4);
+      background: var(--surface-2); border-radius: 10px; padding: 1px 7px; flex-shrink: 0;
+    }
+    .sb-item.active .sb-badge { background: #2e1f52; color: #a78bfa; }
+    .sb-divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    /* ─── Main / Overview ────────────────────────────────── */
+    main { flex: 1; overflow-y: auto; padding: 32px; }
+
+    .overview-title  { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .overview-sub    { font-size: 14px; color: var(--text-3); margin-bottom: 28px; }
+
+    .cat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .cat-card {
+      background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .cat-card:hover {
+      transform: translateY(-3px); border-color: var(--accent);
+      box-shadow: 0 8px 28px var(--accent-glow);
+    }
+    .cat-preview {
+      height: 154px; background: var(--surface-2); overflow: hidden;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px;
+    }
+    .cat-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-preview.one-up { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .cat-preview.logo-preview img { object-fit: contain; padding: 10px; }
+    .cat-preview.empty {
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-4); font-size: 13px; font-style: italic;
+    }
+    .cat-info {
+      padding: 13px 16px; display: flex;
+      align-items: center; justify-content: space-between;
+    }
+    .cat-name  { font-size: 14px; font-weight: 600; }
+    .cat-count { font-size: 12px; color: var(--text-3); }
+
+    /* ─── Gallery Popup ──────────────────────────────────── */
+    #gallery-popup {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      align-items: flex-start; justify-content: center;
+      padding: 40px 20px;
+      overflow-y: auto;
+    }
+    #gallery-popup.open { display: flex; }
+
+    .popup-box {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%; max-width: 1080px;
+      display: flex; flex-direction: column;
+      max-height: calc(100vh - 80px);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+
+    .popup-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .popup-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-2); border-radius: 8px; padding: 7px 14px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+    .popup-back:hover { background: var(--surface-3); color: var(--text-1); }
+
+    .popup-title { font-size: 17px; font-weight: 700; flex: 1; }
+    .popup-count { font-size: 13px; color: var(--text-4); }
+
+    .popup-close {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .popup-close:hover { background: rgba(220,50,50,0.3); color: #fff; }
+
+    .popup-filterbar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 22px; border-bottom: 1px solid var(--border);
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    #pop-search {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-1); border-radius: 8px; padding: 7px 13px;
+      font-size: 13px; width: 200px; outline: none;
+      transition: border-color 0.15s;
+    }
+    #pop-search::placeholder { color: var(--text-4); }
+    #pop-search:focus { border-color: var(--accent); }
+    #pop-result { font-size: 12px; color: var(--text-4); }
+    .pop-sizes { display: flex; gap: 6px; margin-left: auto; }
+    .pop-size-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-3); border-radius: 6px; padding: 5px 10px;
+      cursor: pointer; font-size: 11px; transition: all 0.15s;
+    }
+    .pop-size-btn.active, .pop-size-btn:hover {
+      background: var(--surface-3); color: var(--text-1); border-color: var(--accent);
+    }
+
+    .popup-grid-wrap { overflow-y: auto; padding: 20px 22px 28px; flex: 1; }
+
+    #pop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    #pop-grid.size-sm { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    #pop-grid.size-lg { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+    .thumb-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .thumb-card:hover {
+      transform: translateY(-3px); border-color: var(--accent);
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .thumb-wrap { width: 100%; aspect-ratio: 1; overflow: hidden; background: #111; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; display: block; }
+    .thumb-card:hover .thumb-wrap img { transform: scale(1.05); }
+    .logo-wrap { background: none; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .logo-wrap img { object-fit: contain; }
+    .thumb-label {
+      padding: 7px 10px; font-size: 11px; color: var(--text-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ─── Lightbox ───────────────────────────────────────── */
+    #lightbox {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.94); z-index: 400;
+      align-items: center; justify-content: center; flex-direction: column;
+    }
+    #lightbox.open { display: flex; }
+    #lb-img { max-width: 90vw; max-height: 84vh; object-fit: contain; border-radius: 8px; box-shadow: 0 24px 64px rgba(0,0,0,0.7); }
+    #lb-img.logo-mode { background: rgba(220,220,220,0.15); padding: 32px; border-radius: 12px; }
+    #lb-caption { margin-top: 14px; font-size: 13px; color: #aaa; max-width: 80vw; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #lb-counter { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #888; background: rgba(0,0,0,0.55); padding: 4px 14px; border-radius: 20px; }
+    .lb-arrow { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.1); border: none; color: #fff; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: background 0.15s; }
+    .lb-arrow:hover { background: rgba(123,82,200,0.45); }
+    #lb-prev { left: 16px; }
+    #lb-next { right: 16px; }
+    .lb-close { position: fixed; top: 18px; right: 20px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.1); border: none; color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: background 0.15s; }
+    .lb-close:hover { background: rgba(220,50,50,0.45); }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo"><img src="viva-logo.png" alt="VIVA Creative" /></div>
+  <span class="header-tag">Asset Library</span>
+</header>
+
+<div class="body-wrap">
+
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="sb-label">Categories</div>
+    <!-- built by JS -->
+  </aside>
+
+  <!-- Main overview -->
+  <main>
+    <div class="overview-title">Asset Library</div>
+    <div class="overview-sub">Browse your VIVA creative assets by category</div>
+    <div class="cat-cards" id="cat-cards"></div>
+  </main>
+
+</div>
+
+<!-- Gallery popup -->
+<div id="gallery-popup">
+  <div class="popup-box">
+    <div class="popup-header">
+      <button class="popup-back" onclick="closePopup()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <div class="popup-title" id="pop-title"></div>
+      <div class="popup-count" id="pop-count"></div>
+      <button class="popup-close" onclick="closePopup()">&#10005;</button>
+    </div>
+    <div class="popup-filterbar">
+      <input id="pop-search" type="text" placeholder="Search…" oninput="filterPopup()" />
+      <span id="pop-result"></span>
+      <div class="pop-sizes">
+        <button class="pop-size-btn" onclick="popSize('sm',event)">⊞ Sm</button>
+        <button class="pop-size-btn active" onclick="popSize('md',event)">⊡ Md</button>
+        <button class="pop-size-btn" onclick="popSize('lg',event)">□ Lg</button>
+      </div>
+    </div>
+    <div class="popup-grid-wrap">
+      <div id="pop-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="lbBg(event)">
+  <div id="lb-counter"></div>
+  <img id="lb-img" src="" alt="" />
+  <div id="lb-caption"></div>
+  <button class="lb-arrow" id="lb-prev" onclick="shiftLb(-1)">&#8249;</button>
+  <button class="lb-arrow" id="lb-next" onclick="shiftLb(1)">&#8250;</button>
+  <button class="lb-close" onclick="closeLb()">&#10005;</button>
+</div>
+
+<script>
+  // ─── Data ────────────────────────────────────────────────────────────────
+  const CATS = [
+    {
+      id: 'instagram',
+      name: 'Instagram Ready',
+      icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+      folder: 'assets/Instagram-Ready',
+      isLogo: false,
+      files: [
+        '20221115-NEF-C-0165.png',
+        'AIPAC-PC20-697-1.png',
+        'AIPAC-PC20-697-1a.png',
+        'AIPAC-PC20-697-1b.png',
+        'Aflac-Conference-1.png',
+        'Aflac-Conference-1a.png',
+        'Aflac-Conference-1b.png',
+        'Aflac-FOCUS-2016-48.png',
+        'Aflac-FOCUS-2016-9.png',
+        'Aflac-FOCUS-2016-9a.png',
+        'DSI-FallNLM-OpenVideo-BTS60.png',
+        'DSI-FallNLM-OpenVideo-BTS602.png',
+        'Honda-HBOB.png',
+        'Honda-booth-SWE-05.png',
+        'Indeed-Interactive-Wall-User-Engagement.png',
+        'Luna-atrium-1.png',
+        'Luna-atrium-moon-1.png',
+        'Luna-atrium-moon-2.png',
+        'Luna-pool-deck-1.png',
+        'Luna-pool-deck-2.png',
+        'aipac-2026-1.png',
+        'aipac-2026-1c.png',
+        'aipac-2026-2.png',
+        'congressional-record-bts-14-10253.png',
+        'congressional-record-thumbnail_1.png',
+        'dsi-01.png',
+        'dsi-1.png',
+        'dsi-Vision.png',
+        'dsi-product-launch.png',
+        'emerson-collective-21-4.png',
+        'emerson-collective.png',
+        'honda-HBOB-312.png',
+        'honda-booth-2024-.png',
+        'mtv-vma.png'
+      ]
+    },
+    {
+      id: 'archive',
+      name: 'Original Images Archive',
+      icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`,
+      folder: 'assets/Original-Images-Archive',
+      isLogo: false,
+      files: [
+        '20221115_NEF_C_0165.jpg',
+        'AIPAC_PC20-697.jpg',
+        'Aflac-FOCUS-2016-48.jpg',
+        'Aflac-FOCUS-2016-9.jpg',
+        'DSI_FallNLM_OpenVideo_BTS60.jpeg',
+        'Honda-HBOB.jpg',
+        'Honda_booth_SWE_05.jpg',
+        'Indeed-Interactive-Wall-User-Engagement.jpeg',
+        'Luna-atrium-1.jpg',
+        'Luna-atrium-moon-1.jpg',
+        'Luna-atrium-moon-2.jpg',
+        'Luna-pool-deck-1.jpg',
+        'Luna-pool-deck-2.jpg',
+        'aflac-Conference.jpg',
+        'aipac-2026-2.jpeg',
+        'congressional-record-bts--14-10253.jpg',
+        'congressional-record-thumbnail_1.jpg',
+        'dsi-1.jpeg',
+        'dsi-Vision.jpeg',
+        'dsi-product-launch.jpg',
+        'emerson-collective-21-4.jpg',
+        'emerson-collective.jpg',
+        'honda-HBOB-312.jpg',
+        'honda-booth-2024-.jpg',
+        'mtv-vma.png'
+      ]
+    },
+    {
+      id: 'logos',
+      name: 'VIVA Logos',
+      icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      folder: 'assets/VIVA-Logos',
+      isLogo: true,
+      files: [
+        '2023-Dec-VIVA-Creative-Logo-stacked--1-color-white.png',
+        '2023-Dec-VIVA-Creative-Logo-stacked--1-color.png',
+        '2023-Dec-VIVA-logo-black.png',
+        '2023-Dec-VIVA-logo-white.png',
+        '2023-viva-logo-wide-black.png',
+        '2023-viva-logo-wide-white.png',
+        'VIVA-4c.png',
+        'VIVA-creative-in-line.png',
+        'VIVA-Creative-stack-w.png',
+        'VIVA-Creative-stack.png',
+        'VIVA-creative-in-line-w.png',
+        'Viva-4C-w.png'
+      ]
+    }
+  ];
+
+  // ─── State ────────────────────────────────────────────────────────────────
+  let popFiltered = [];
+  let lbIdx = 0;
+
+  // ─── Init ─────────────────────────────────────────────────────────────────
+  (function init() {
+    buildSidebar();
+    buildCards();
+  })();
+
+  // ─── Sidebar ──────────────────────────────────────────────────────────────
+  function buildSidebar() {
+    const aside = document.getElementById('sidebar');
+    CATS.forEach(cat => {
+      const el = document.createElement('div');
+      el.className = 'sb-item';
+      el.id = 'sb-' + cat.id;
+      el.innerHTML = `${cat.icon}<span class="sb-name">${cat.name}</span><span class="sb-badge">${cat.files.length || '—'}</span>`;
+      el.addEventListener('click', () => openPopup(cat.id));
+      aside.appendChild(el);
+    });
+  }
+
+  // ─── Overview cards ───────────────────────────────────────────────────────
+  function buildCards() {
+    const wrap = document.getElementById('cat-cards');
+    CATS.forEach(cat => {
+      const card = document.createElement('div');
+      card.className = 'cat-card';
+      card.addEventListener('click', () => openPopup(cat.id));
+
+      // Preview grid
+      let preview = '';
+      if (cat.files.length === 0) {
+        preview = `<div class="cat-preview empty">No content yet</div>`;
+      } else {
+        const thumbs = cat.files.slice(0, 4);
+        const cls = (thumbs.length === 1 ? 'cat-preview one-up' : 'cat-preview') + (cat.isLogo ? ' logo-preview' : '');
+        preview = `<div class="${cls}">` +
+          thumbs.map(f => `<img src="${cat.folder}/${encodeFilename(f)}" alt="${f}" loading="lazy">`).join('') +
+          `</div>`;
+      }
+
+      card.innerHTML = `${preview}
+        <div class="cat-info">
+          <div class="cat-name">${cat.name}</div>
+          <div class="cat-count">${cat.files.length} asset${cat.files.length !== 1 ? 's' : ''}</div>
+        </div>`;
+      wrap.appendChild(card);
+    });
+  }
+
+  // ─── Open popup ───────────────────────────────────────────────────────────
+  function openPopup(catId) {
+    const cat = CATS.find(c => c.id === catId);
+    if (!cat) return;
+
+    // Highlight sidebar
+    document.querySelectorAll('.sb-item').forEach(e => e.classList.remove('active'));
+    const sbEl = document.getElementById('sb-' + catId);
+    if (sbEl) sbEl.classList.add('active');
+
+    document.getElementById('pop-title').textContent = cat.name;
+    document.getElementById('pop-count').textContent = `${cat.files.length} asset${cat.files.length !== 1 ? 's' : ''}`;
+    document.getElementById('pop-search').value = '';
+    document.getElementById('pop-result').textContent = '';
+
+    popFiltered = cat.files.map(name => ({
+      name,
+      url: `${cat.folder}/${encodeFilename(name)}`,
+      isLogo: cat.isLogo
+    }));
+
+    renderPopGrid();
+    document.getElementById('gallery-popup').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePopup() {
+    document.getElementById('gallery-popup').classList.remove('open');
+    document.body.style.overflow = '';
+    document.querySelectorAll('.sb-item').forEach(e => e.classList.remove('active'));
+  }
+
+  // ─── Popup filter ─────────────────────────────────────────────────────────
+  function filterPopup() {
+    const q = document.getElementById('pop-search').value.toLowerCase();
+    const catId = document.querySelector('.sb-item.active')?.id?.replace('sb-', '');
+    const cat = CATS.find(c => c.id === catId);
+    if (!cat) return;
+    popFiltered = cat.files
+      .filter(n => !q || n.toLowerCase().includes(q))
+      .map(name => ({ name, url: `${cat.folder}/${encodeFilename(name)}`, isLogo: cat.isLogo }));
+    document.getElementById('pop-result').textContent = q ? `${popFiltered.length} result${popFiltered.length !== 1 ? 's' : ''}` : '';
+    renderPopGrid();
+  }
+
+  // ─── Render popup grid ────────────────────────────────────────────────────
+  function renderPopGrid() {
+    const grid = document.getElementById('pop-grid');
+    grid.innerHTML = '';
+
+    // Empty state: just leave blank (no message)
+    if (popFiltered.length === 0) return;
+
+    popFiltered.forEach((img, idx) => {
+      const card = document.createElement('div');
+      card.className = 'thumb-card';
+      const wrapCls = img.isLogo ? 'thumb-wrap logo-wrap' : 'thumb-wrap';
+      const label = img.name.replace(/\.JPGFor.*$/i, '');
+      card.innerHTML = `
+        <div class="${wrapCls}"><img src="${img.url}" alt="${img.name}" loading="lazy" /></div>
+        <div class="thumb-label" title="${img.name}">${label}</div>`;
+      card.addEventListener('click', () => openLb(idx));
+      grid.appendChild(card);
+    });
+  }
+
+  // ─── Popup grid size ──────────────────────────────────────────────────────
+  function popSize(s, e) {
+    const grid = document.getElementById('pop-grid');
+    grid.className = s === 'md' ? '' : 'size-' + s;
+    document.querySelectorAll('.pop-size-btn').forEach(b => b.classList.remove('active'));
+    e.currentTarget.classList.add('active');
+  }
+
+  // ─── Lightbox ─────────────────────────────────────────────────────────────
+  function openLb(idx) {
+    lbIdx = idx;
+    showLb();
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function showLb() {
+    const img = popFiltered[lbIdx];
+    const el = document.getElementById('lb-img');
+    el.src = img.url;
+    el.alt = img.name;
+    el.classList.toggle('logo-mode', !!img.isLogo);
+    document.getElementById('lb-caption').textContent = img.name;
+    document.getElementById('lb-counter').textContent = `${lbIdx + 1} / ${popFiltered.length}`;
+  }
+  function closeLb() { document.getElementById('lightbox').classList.remove('open'); }
+  function lbBg(e) { if (e.target === document.getElementById('lightbox')) closeLb(); }
+  function shiftLb(d) { lbIdx = (lbIdx + d + popFiltered.length) % popFiltered.length; showLb(); }
+
+  // ─── Keyboard ─────────────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('lightbox').classList.contains('open')) {
+      if (e.key === 'ArrowLeft')  shiftLb(-1);
+      if (e.key === 'ArrowRight') shiftLb(1);
+      if (e.key === 'Escape')     closeLb();
+    } else if (document.getElementById('gallery-popup').classList.contains('open')) {
+      if (e.key === 'Escape') closePopup();
+    }
+  });
+
+  // ─── Helpers ──────────────────────────────────────────────────────────────
+  function encodeFilename(name) {
+    return name.split('/').map(encodeURIComponent).join('/');
+  }
+</script>
+</body>
+</html>
